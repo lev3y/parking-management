@@ -1,31 +1,40 @@
 
-<!DOCTYPE html>
-<html lang="en">
-<head>
-    <meta charset="UTF-8">
-    <meta name="viewport" content="width=device-width, initial-scale=1.0">
-    <title>Parking Dashboard</title>
-    <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-</head>
-<body class="bg-light">
+@extends('layouts.app')
 
-    <div class="container py-5">
-        <div class="d-flex justify-content-between align-items-center">
-            <h2>Parking Dashboard</h2>
+@section('title', 'Dashboard')
 
-            <form method="POST" action="{{ route('logout') }}">
-                @csrf
-                <button type="submit" class="btn btn-outline-danger">
-                    Logout
-                </button>
-            </form>
-        </div>
-
-        <hr>
-
-        <h5>Welcome, {{ auth()->user()->name }}!</h5>
-        <p>Your role: {{ auth()->user()->role }}</p>
+@section('content')
+    <div class="mb-4">
+        <h2 class="fw-bold">Parking Dashboard</h2>
+        <p class="text-muted">Overview of parking operations.</p>
     </div>
 
-</body>
-</html>
+    <div class="row g-3">
+    <div class="col-md-4">
+        <div class="card dashboard-card card-capacity">
+            <div class="card-body">
+                <h6>Total Capacity</h6>
+                <h3>80</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card card-occupied">
+            <div class="card-body">
+                <h6>Occupied Spaces</h6>
+                <h3>0</h3>
+            </div>
+        </div>
+    </div>
+
+    <div class="col-md-4">
+        <div class="card dashboard-card card-available">
+            <div class="card-body">
+                <h6>Available Spaces</h6>
+                <h3>80</h3>
+            </div>
+        </div>
+    </div>
+</div>
+@endsection
