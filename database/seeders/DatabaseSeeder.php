@@ -20,6 +20,7 @@ class DatabaseSeeder extends Seeder
             PricingRuleSeeder::class,
             PricingVersionSeeder::class,
             ParkingCapacitySeeder::class,
+            ParkingSessionSeeder::class,
         ]);
     }
 }
