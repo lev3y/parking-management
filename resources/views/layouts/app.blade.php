@@ -40,7 +40,7 @@
         }
 
         .card-capacity {
-            background-color: #F5EBDD;
+            background-color: #f5f5dd;
         }
 
         .card-occupied {
@@ -54,6 +54,10 @@
         .dashboard-card h3 {
             color: #164E63;
             font-weight: 700;
+        }
+
+        .card-unavailable {
+            background-color: #F3E5DA;
         }
     </style>
 </head>
