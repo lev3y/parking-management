@@ -17,6 +17,9 @@ class DatabaseSeeder extends Seeder
     {
         $this->call([
             UserSeeder::class,
+            PricingRuleSeeder::class,
+            PricingVersionSeeder::class,
+            ParkingCapacitySeeder::class,
         ]);
     }
 }
