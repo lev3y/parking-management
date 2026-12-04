@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('parking_capacity', function (Blueprint $table) {
             $table->id();
             $table->integer('total_spaces');
-            $table->integer('Unavailable_spaces')->default(0);
+            $table->integer('unavailable_spaces')->default(0);
 
             $table->foreignId('updated_by')
                 ->nullable()
