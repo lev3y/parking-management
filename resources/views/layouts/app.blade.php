@@ -7,7 +7,7 @@
     <title>@yield('title', 'Parking Management System')</title>
 
     <link href="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/css/bootstrap.min.css" rel="stylesheet">
-
+    <script src="https://cdn.jsdelivr.net/npm/bootstrap@5.3.0/dist/js/bootstrap.bundle.min.js"></script>
     <style>
         body {
             background-color: #f0f5f2;
@@ -65,9 +65,17 @@
 
     <nav class="navbar navbar-expand-lg">
         <div class="container">
-            <a class="navbar-brand" href="{{ route('dashboard') }}">
-                Parking Management
-            </a>
+            <div class="d-flex align-items-center">
+                <a class="navbar-brand" href="{{ route('dashboard') }}">
+                    Parking Management
+                </a>
+
+                <a href="{{ route('sessions.index') }}"
+                    class="text-white text-decoration-none">
+                    Sessions
+                </a>
+            </div>
+
 
             <div class="d-flex align-items-center gap-3">
                 <span class="text-white">
