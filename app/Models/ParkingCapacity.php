@@ -10,6 +10,8 @@ class ParkingCapacity extends Model
 {
     use HasFactory;
 
+    protected $table = 'parking_capacity';
+
     protected $fillable = [
         'total_spaces',
         'Unavailable_spaces',
