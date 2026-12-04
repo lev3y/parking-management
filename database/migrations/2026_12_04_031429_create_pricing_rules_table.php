@@ -32,6 +32,10 @@ return new class extends Migration
                 ->constrained('users')
                 ->restrictOnDelete();
 
+            $table->foreignId('updated_by')
+                ->nullable()
+                ->constrained('users')
+                ->restrictOnDelete();
             $table->timestamps();
         });
     }
