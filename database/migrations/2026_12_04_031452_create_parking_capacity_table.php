@@ -17,6 +17,7 @@ return new class extends Migration
             $table->integer('Unavailable_spaces')->default(0);
 
             $table->foreignId('updated_by')
+                ->nullable()
                 ->constrained('users')
                 ->restrictOnDelete();
             $table->timestamps();
