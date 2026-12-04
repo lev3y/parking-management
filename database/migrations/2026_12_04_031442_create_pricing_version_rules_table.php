@@ -14,7 +14,7 @@ return new class extends Migration
         Schema::create('pricing_version_rules', function (Blueprint $table) {
             $table->id();
             $table->foreignId('pricing_version_id')
-                ->constrained('pricing_version')
+                ->constrained('pricing_versions')
                 ->restrictOnDelete();
 
             $table->string('category');
