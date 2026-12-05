@@ -108,7 +108,7 @@
 
                                         <ul class="dropdown-menu dropdown-menu-end">
                                             <li>
-                                                <a class="dropdown-item" href="#">
+                                                <a class="dropdown-item" href="{{ route('sessions.show', $session->id) }}">
                                                     View
                                                 </a>
                                             </li>

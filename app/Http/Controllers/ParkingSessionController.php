@@ -50,4 +50,24 @@ class ParkingSessionController extends Controller
             'filters'
         ));
     }
+
+    public function show(int $sessionId)
+    {
+        // $session = ParkingSession::findOrFail($sessionId);
+        $session = ParkingSession::with([
+            'entryHandler',
+            'exitHandler',
+            'pricingVersion',
+            'pricingVersionRule',
+        ])->findOrFail($sessionId);
+
+        $duration = $session->entry_time->diff(
+            $session->exit_time ?? now()
+        );
+
+        return view('sessions.show', compact(
+            'session',
+            'duration'
+        ));
+    }
 }

@@ -5,7 +5,7 @@
 
 @section('content')
     <div class="mb-4">
-        <h2 class="fw-bold">Parking Dashboard</h2>
+        <h2 class="page-title">Parking Dashboard</h2>
         <p class="text-muted">Overview of parking operations.</p>
     </div>
 

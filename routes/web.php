@@ -27,3 +27,7 @@ Route::get('/dashboard', [DashboardController::class, 'index'])
 Route::get('/sessions', [ParkingSessionController::class, 'index'])
     ->name('sessions.index')
     ->middleware('auth');
+
+Route::get('/sessions/{session}', [ParkingSessionController::class, 'show'])
+    ->name('sessions.show')
+    ->middleware('auth');
