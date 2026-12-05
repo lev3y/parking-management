@@ -5,6 +5,7 @@ namespace App\Http\Controllers;
 use App\Models\ParkingSession;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
+use Illuminate\Support\Facades\Crypt;
 
 class ParkingSessionController extends Controller
 {
@@ -130,5 +131,41 @@ class ParkingSessionController extends Controller
         return redirect()
             ->route('sessions.show', $session->id)
             ->with('success', 'Parking session updated successfully');
+    }
+
+    public function checkout(int $sessionId)
+    {
+        $session = ParkingSession::with([
+            'pricingVersion.pricingVersionRules',
+        ])->findOrFail($sessionId);
+
+        abort_if(
+            $session->exit_time !== null,
+            403,
+            'This parking session has already been completed.'
+        );
+
+        $checkoutTime = now();
+
+        // Calculate duration
+        $totalMinutes = (int) $session->entry_time->diffInMinutes($checkoutTime);
+        $durationHours = intdiv($totalMinutes, 60);
+        $durationMinutes = $totalMinutes % 60;
+
+        $pricingRules = $session->pricingVersion->pricingVersionRules;
+
+        // Protect timestamp before passing to the form
+        $checkoutTimeToken = Crypt::encryptString(
+            $checkoutTime->toDateTimeString()
+        );
+
+        return view('sessions.checkout', compact(
+            'session',
+            'checkoutTime',
+            'checkoutTimeToken',
+            'durationHours',
+            'durationMinutes',
+            'pricingRules'
+        ));
     }
 }
