@@ -4,6 +4,7 @@ namespace App\Http\Controllers;
 
 use App\Models\ParkingSession;
 use Illuminate\Http\Request;
+use Illuminate\Support\Facades\Auth;
 
 class ParkingSessionController extends Controller
 {
@@ -69,5 +70,65 @@ class ParkingSessionController extends Controller
             'session',
             'duration'
         ));
+    }
+
+    public function update(Request $request, int $sessionId)
+    {
+        $session = ParkingSession::findOrFail($sessionId);
+        // Only active sessions can be edit
+        abort_if($session->exit_time !== null, 403, 'Completed sessions cannot be edited');
+
+        $role = Auth::user()->role;
+        abort_unless(in_array($role, ['Admin', 'Operator'], true), 403);
+
+        $request->merge([
+            'plate_number' => strtoupper(trim((string) $request->input('plate_number')))
+        ]);
+
+        $rules = [
+            'plate_number' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^[A-Z0-9]+$/',
+            ],
+            'note' => ['nullable', 'string', 'max:500']
+        ];
+
+        // Only Admin can edit time
+        if ($role === 'Admin') {
+            $rules['entry_time'] = ['required', 'date', 'before_or_equal:now'];
+        }
+
+        $validated = $request->validate($rules);
+
+        // Prevent duplicate active session for same plate number
+        $duplicate = ParkingSession::where('plate_number', $validated['plate_number'])
+            ->whereNull('exit_time')
+            ->where('id', '!=', $session->id)
+            ->exists();
+
+        if ($duplicate) {
+            return back()
+                ->withErrors([
+                    'plate_number'
+                    => $validated['plate_number'] . ' already has an active parking session'
+                ])
+                ->withInput();
+        }
+
+        // If all good, update the data
+        $session->plate_number = $validated['plate_number'];
+        $session->note = $validated['note'] ?? null;
+        if ($role === 'Admin') {
+            $session->entry_time = $validated['entry_time'];
+        }
+
+        $session->updated_by = Auth::user()->id;
+        $session->save();
+
+        return redirect()
+            ->route('sessions.show', $session->id)
+            ->with('success', 'Parking session updated successfully');
     }
 }

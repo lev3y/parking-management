@@ -97,30 +97,20 @@
                                         : '-' }}
                                 </td>
                                 <td>
-                                    <div class="dropdown">
-                                        <button
-                                            class="btn btn-sm btn-outline-secondary dropdown-toggle"
-                                            type="button"
-                                            data-bs-toggle="dropdown"
-                                            aria-expanded="false">
-                                            Actions
-                                        </button>
+                                    <div class="d-flex gap-2">
+                                        <a
+                                            href="{{ route('sessions.show', $session->id) }}"
+                                            class="btn btn-sm btn-outline-secondary">
+                                            View
+                                        </a>
 
-                                        <ul class="dropdown-menu dropdown-menu-end">
-                                            <li>
-                                                <a class="dropdown-item" href="{{ route('sessions.show', $session->id) }}">
-                                                    View
-                                                </a>
-                                            </li>
-
-                                            @if ($session->exit_time === null && auth()->user()->role === 'Admin')
-                                                <li>
-                                                    <a class="dropdown-item" href="#">
-                                                        Edit
-                                                    </a>
-                                                </li>
-                                            @endif
-                                        </ul>
+                                        @if ($session->exit_time === null)
+                                            <a
+                                                href="#"
+                                                class="btn btn-sm btn-primary">
+                                                Checkout
+                                            </a>
+                                        @endif
                                     </div>
                                 </td>
                             </tr>

@@ -31,3 +31,7 @@ Route::get('/sessions', [ParkingSessionController::class, 'index'])
 Route::get('/sessions/{session}', [ParkingSessionController::class, 'show'])
     ->name('sessions.show')
     ->middleware('auth');
+
+Route::put('/sessions/{sessionId}', [ParkingSessionController::class, 'update'])
+    ->name('sessions.update')
+    ->middleware('auth');
