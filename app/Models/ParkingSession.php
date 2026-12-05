@@ -22,6 +22,7 @@ class ParkingSession extends Model
         'payment_method',
         'payment_status',
         'note',
+        'updated_by',
     ];
 
     protected $casts = [
@@ -48,5 +49,10 @@ class ParkingSession extends Model
     public function exitHandler(): BelongsTo
     {
         return $this->belongsTo(User::class, 'exit_handle_by');
+    }
+
+    public function updater(): BelongsTo
+    {
+        return $this->belongsTo(User::class, 'updated_by');
     }
 }
