@@ -44,6 +44,11 @@ return new class extends Migration
 
             $table->index('plate_number');
             $table->index('exit_time');
+
+            $table->foreignId('updated_by')
+                ->nullable()
+                ->constrained('users')
+                ->nullOnDelete();
         });
 
         // Make sure no duplicated plate number with active session at a time
