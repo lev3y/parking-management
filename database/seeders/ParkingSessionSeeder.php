@@ -49,6 +49,8 @@ class ParkingSessionSeeder extends Seeder
             ];
 
             foreach ($activeSessions as [$plate, $hoursAgo]) {
+                $entryTime = now()->subHours($hoursAgo);
+
                 ParkingSession::create([
                     'plate_number' => $plate,
                     'pricing_version_id' => $version->id,
@@ -61,6 +63,8 @@ class ParkingSessionSeeder extends Seeder
                     'payment_method' => null,
                     'payment_status' => 'Pending',
                     'note' => null,
+                    'created_at' => $entryTime,
+                    'updated_at' => $entryTime,
                 ]);
             }
 
@@ -113,18 +117,23 @@ class ParkingSessionSeeder extends Seeder
                     ? $publicRule
                     : $hotelRule;
 
+                $entryTime = now()->subHours($session['entry_hours_ago']);
+                $exitTime = now()->subHours($session['exit_hours_ago']);
+
                 ParkingSession::create([
                     'plate_number' => $session['plate'],
                     'pricing_version_id' => $version->id,
                     'pricing_version_rule_id' => $rule->id,
-                    'entry_time' => now()->subHours($session['entry_hours_ago']),
-                    'exit_time' => now()->subHours($session['exit_hours_ago']),
+                    'entry_time' => $entryTime,
+                    'exit_time' => $exitTime,
                     'entry_handle_by' => $operator->id,
                     'exit_handle_by' => $admin->id,
                     'total_charges' => $session['charges'],
                     'payment_method' => $session['payment_method'],
                     'payment_status' => 'Paid',
                     'note' => null,
+                    'created_at' => $entryTime,
+                    'updated_at' => $exitTime,
                 ]);
             }
 
@@ -155,6 +164,8 @@ class ParkingSessionSeeder extends Seeder
                     'payment_method' => 'Cash',
                     'payment_status' => 'Paid',
                     'note' => null,
+                    'created_at' => $entryTime,
+                    'updated_at' => $exitTime ?? $entryTime,
                 ]);
             }
 
