@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ParkingSession;
+use App\Services\ParkingFeeCalculator;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
@@ -154,6 +155,17 @@ class ParkingSessionController extends Controller
 
         $pricingRules = $session->pricingVersion->pricingVersionRules;
 
+        // Prepare pricing data
+        $pricingData = $pricingRules->mapWithKeys(function ($rule) {
+            return [
+                $rule->category => [
+                    'first_two_hours_rate' => (float) $rule->first_two_hours_rate,
+                    'subsequent_hour_rate' => (float) $rule->subsequent_hour_rate,
+                    'max_daily_rate' => (float) $rule->max_daily_rate,
+                ],
+            ];
+        })->all();
+
         // Protect timestamp before passing to the form
         $checkoutTimeToken = Crypt::encryptString(
             $checkoutTime->toDateTimeString()
@@ -165,7 +177,9 @@ class ParkingSessionController extends Controller
             'checkoutTimeToken',
             'durationHours',
             'durationMinutes',
-            'pricingRules'
+            'totalMinutes',
+            'pricingRules',
+            'pricingData'
         ));
     }
 }
