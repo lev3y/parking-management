@@ -19,7 +19,8 @@
         </a>
     </div>
 
-    <form method="POST" action="#">
+    <form method="POST"
+        action="{{ route('sessions.checkout.complete', $session->id) }}">
         @csrf
 
         <input
@@ -265,6 +266,10 @@
     }
 
     categorySelect.addEventListener('change', updateCharges);
+    // Restore the pricing breakdown if a category is already selected.
+    if (categorySelect.value) {
+        updateCharges();
+    }
 </script>
 
 @endsection

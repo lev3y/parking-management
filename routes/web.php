@@ -39,3 +39,7 @@ Route::put('/sessions/{sessionId}', [ParkingSessionController::class, 'update'])
 Route::get('/sessions/{sessionId}/checkout', [ParkingSessionController::class, 'checkout'])
     ->name('sessions.checkout')
     ->middleware('auth');
+
+Route::post('/sessions/{sessionId}/checkout', [ParkingSessionController::class, 'completeCheckout'])
+    ->name('sessions.checkout.complete')
+    ->middleware('auth');

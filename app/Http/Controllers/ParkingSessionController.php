@@ -4,9 +4,13 @@ namespace App\Http\Controllers;
 
 use App\Models\ParkingSession;
 use App\Services\ParkingFeeCalculator;
+use Carbon\Carbon;
 use Illuminate\Http\Request;
 use Illuminate\Support\Facades\Auth;
 use Illuminate\Support\Facades\Crypt;
+use Illuminate\Contracts\Encryption\DecryptException;
+use Illuminate\Support\Facades\DB;
+use JsonException;
 
 class ParkingSessionController extends Controller
 {
@@ -147,6 +151,14 @@ class ParkingSessionController extends Controller
         );
 
         $checkoutTime = now();
+        // Protect session id and timestamp before passing to the form
+        // This data is passed to form as hidden input
+        $checkoutTimeToken = Crypt::encryptString(
+            json_encode([
+                'session_id' => $session->id,
+                'checkout_time' => $checkoutTime->toDateTimeString(),
+            ])
+        );
 
         // Calculate duration
         $totalMinutes = (int) $session->entry_time->diffInMinutes($checkoutTime);
@@ -166,11 +178,6 @@ class ParkingSessionController extends Controller
             ];
         })->all();
 
-        // Protect timestamp before passing to the form
-        $checkoutTimeToken = Crypt::encryptString(
-            $checkoutTime->toDateTimeString()
-        );
-
         return view('sessions.checkout', compact(
             'session',
             'checkoutTime',
@@ -181,5 +188,112 @@ class ParkingSessionController extends Controller
             'pricingRules',
             'pricingData'
         ));
+    }
+
+    public function completeCheckout(
+        Request $request,
+        int $sessionId,
+        ParkingFeeCalculator $calculator
+    ) {
+        // Validate input
+        $validated = $request->validate([
+            'category' => ['required', 'string', 'max:100'],
+            'payment_method' => ['required', 'in:Cash,Card,E-wallet'],
+            'checkout_time' => ['required', 'string'],
+        ]);
+
+        // Decrypt checkout session id & timestamp to ensure integrity
+        try {
+            $checkoutData = json_decode(
+                Crypt::decryptString($validated['checkout_time']),
+                true, // return associate php array
+                512, // max nesting depth
+                JSON_THROW_ON_ERROR
+            );
+
+            abort_if(
+                !is_array($checkoutData)
+                    || !isset($checkoutData['session_id'], $checkoutData['checkout_time'])
+                    || !is_int($checkoutData['session_id'])
+                    || !is_string($checkoutData['checkout_time']),
+                422,
+                'Invalid checkout token'
+            );
+
+            abort_if(
+                $checkoutData['session_id'] !== $sessionId,
+                422,
+                'Checkout token does not match this parking session'
+            );
+
+            $checkoutTime = Carbon::parse($checkoutData['checkout_time']);
+
+        } catch (DecryptException | JsonException $e) {
+            abort(422, 'Invalid checkout token. Please reopen checkout');
+        }
+
+        // Process checkout in a database transaction
+        DB::transaction(function () use (
+            $sessionId,
+            $validated,
+            $checkoutTime,
+            $calculator
+        ) {
+            // Get session and its pricing version
+            $session = ParkingSession::with([
+                'pricingVersion',
+            ])->findOrFail($sessionId);
+
+            abort_if(
+                $session->pricingVersion === null,
+                422,
+                'Pricing version not found for this session'
+            );
+
+            // Ensure session is still active
+            abort_if(
+                $session->exit_time !== null,
+                403,
+                'This parking session has already been completed'
+            );
+
+            // Validate checkout timestamp
+            abort_if(
+                $checkoutTime->lessThan($session->entry_time)
+                    || $checkoutTime->greaterThan(now()),
+                422,
+                'Invalid checkout timestamp'
+            );
+
+            // Find category in the locked pricing version
+            $rule = $session->pricingVersion->pricingVersionRules()
+                ->where('category', $validated['category'])
+                ->first();
+
+            abort_if(
+                $rule === null,
+                422,
+                'Invalid customer category for this pricing version'
+            );
+
+            // Calculate parking charges using backend data
+            $totalMinutes = (int) $session->entry_time->diffInMinutes($checkoutTime);
+            $chargesInCents = $calculator->calculate($totalMinutes, $rule);
+
+            // Complete parking session
+            $session->pricing_version_rule_id = $rule->id;
+            $session->exit_time = $checkoutTime;
+            $session->exit_handle_by = Auth::id();
+            $session->updated_by = Auth::id(); // updated at handled by laravel
+            $session->total_charges = $chargesInCents / 100;
+            $session->payment_method = $validated['payment_method'];
+            $session->payment_status = 'Paid';
+
+            $session->save();
+        });
+
+        return redirect()
+            ->route('sessions.show', $sessionId)
+            ->with('success', 'Payment recorded and parking session completed successfully');
     }
 }

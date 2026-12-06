@@ -106,7 +106,7 @@
 
                                         @if ($session->exit_time === null)
                                             <a
-                                                href="#"
+                                                href="{{ route('sessions.checkout', $session->id) }}"
                                                 class="btn btn-sm btn-primary">
                                                 Checkout
                                             </a>
