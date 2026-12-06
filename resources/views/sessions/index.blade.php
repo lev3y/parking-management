@@ -3,9 +3,21 @@
 @section('title', 'Parking Sessions')
 
 @section('content')
-    <div class="mb-4">
-        <h2 class="page-title">Parking Sessions</h2>
-        <p class="text-muted">View and search all parking sessions.</p>
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">Parking Sessions</h2>
+            <p class="text-muted">View and search all parking sessions.</p>
+        </div>
+
+        <div class="d-flex gap-2">
+            <button
+                type="button"
+                class="btn btn-success"
+                data-bs-toggle="modal"
+                data-bs-target="#checkInModal">
+                Check In
+            </button>
+        </div>
     </div>
 
     <!-- Search and Filters -->
@@ -130,4 +142,195 @@
             </div>
         </div>
     </div>
+
+    <!-- Check in modal -->
+    <div class="modal fade" id="checkInModal" tabindex="-1" aria-labelledby="checkInModalLabel" aria-hidden="true">
+        <div class="modal-dialog modal-dialog-centered">
+            <div class="modal-content">
+                <form method="POST" action="{{ route('sessions.checkin') }}">
+                    @csrf
+                    @method('POST')
+
+                    <div class="modal-header">
+                        <h5 class="modal-title" id="checkInModalLabel">
+                            Check In Parking Session
+                        </h5>
+
+                        <button
+                            type="button"
+                            class="btn-close"
+                            data-bs-dismiss="modal"
+                            aria-label="Close">
+                        </button>
+                    </div>
+
+                    <div class="modal-body">
+                        <div class="mb-3">
+                            <label for="checkin_plate_number" class="form-label">
+                                Plate Number
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="checkin_plate_number"
+                                name="checkin_plate_number"
+                                value="{{ old('checkin_plate_number') }}"
+                                maxlength="20"
+                                required>
+                            @error('checkin_plate_number')
+                                <div class="text-danger small mt-1">
+                                    {{ $message }}
+                                </div>
+                            @enderror
+                        </div>
+
+                        <div class="mb-3">
+                            <label class="form-label">Entry Time Preview</label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="entry_time_preview"
+                                disabled
+                            >
+                        </div>
+
+                        @if (auth()->user()->role === 'Admin')
+                            <div class="mb-3">
+                                <button
+                                    type="button"
+                                    class="btn btn-sm btn-outline-secondary"
+                                    id="toggleCustomTime">
+                                    {{ old('entry_time') ? 'Use Current Time Instead' : 'Set Custom Entry Time' }}
+                                </button>
+                            </div>
+
+                            <div
+                                class="mb-3 {{ old('entry_time') ? '' : 'd-none' }}"
+                                id="customTimeContainer">
+
+                                <label for="entry_time" class="form-label">
+                                    Custom Entry Time
+                                </label>
+
+                                <input
+                                    type="datetime-local"
+                                    class="form-control"
+                                    id="entry_time"
+                                    name="entry_time"
+                                    max="{{ now()->format('Y-m-d\TH:i') }}"
+                                    step="1"
+                                    value="{{ old('entry_time') }}"
+                                >
+
+                                @error('entry_time')
+                                    <div class="text-danger small mt-1">
+                                        {{ $message }}
+                                    </div>
+                                @enderror
+                            </div>
+                        @endif
+
+                        <div class="mb-3">
+                            <label class="form-label">Pricing Version</label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $currentPricingVersion->version_name }}"
+                                disabled
+                            >
+
+                            <small class="text-muted">
+                                Automatically assigned when the vehicle checks in.
+                            </small>
+                        </div>
+
+                        <div class="mb-3">
+                            <label for="note" class="form-label">
+                                Note
+                            </label>
+
+                            <textarea
+                                class="form-control"
+                                id="note"
+                                name="note"
+                                rows="3">{{ old('note') }}</textarea>
+                        </div>
+                    </div>
+
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-outline-secondary"
+                            data-bs-dismiss="modal">
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-primary">
+                            Check In
+                        </button>
+                    </div>
+                </form>
+            </div>
+        </div>
+    </div>
+
+@if ($errors->any())
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = new bootstrap.Modal(
+                document.getElementById('checkInModal')
+            );
+
+            modal.show();
+        });
+    </script>
+@endif
+
+<script>
+    // Update the time preview
+    const checkInModal = document.getElementById('checkInModal');
+    const previewInput = document.getElementById('entry_time_preview');
+
+    function updatePreview() {
+        previewInput.value = new Date().toLocaleString('en-MY', {
+            day: '2-digit',
+            month: '2-digit',
+            year: 'numeric',
+            hour: '2-digit',
+            minute: '2-digit',
+            second: '2-digit',
+            hour12: true
+        });
+    }
+
+    updatePreview();
+    setInterval(updatePreview, 1000);
+    checkInModal.addEventListener('show.bs.modal', updatePreview);
+
+    // Admin custom time
+    const toggleCustomTime = document.getElementById('toggleCustomTime');
+    const customTimeContainer = document.getElementById('customTimeContainer');
+    const customTimeInput = document.getElementById('entry_time');
+
+    if (toggleCustomTime) {
+        toggleCustomTime.addEventListener('click', function () {
+            const isHidden = customTimeContainer.classList.contains('d-none');
+
+            if (isHidden) {
+                customTimeContainer.classList.remove('d-none');
+                toggleCustomTime.textContent = 'Use Current Time Instead';
+            } else {
+                customTimeContainer.classList.add('d-none');
+                toggleCustomTime.textContent = 'Set Custom Entry Time';
+
+                // Clear the custom time so the backend uses now()
+                customTimeInput.value = '';
+            }
+        });
+    }
+</script>
+
 @endsection

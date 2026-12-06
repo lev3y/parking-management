@@ -26,7 +26,7 @@
                 </button>
 
                 <a
-                    href="#"
+                    href="{{ route('sessions.checkout', $session->id) }}"
                     class="btn btn-primary">
                     Checkout
                 </a>

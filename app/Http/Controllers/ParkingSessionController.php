@@ -3,6 +3,7 @@
 namespace App\Http\Controllers;
 
 use App\Models\ParkingSession;
+use App\Models\PricingVersion;
 use App\Services\ParkingFeeCalculator;
 use Carbon\Carbon;
 use Illuminate\Http\Request;
@@ -52,9 +53,13 @@ class ParkingSessionController extends Controller
             ->paginate(10)
             ->withQueryString(); // Preserve filters when navigating between pages
 
+        $currentPricingVersion = PricingVersion::where('is_current', true)
+            ->firstOrFail();
+
         return view('sessions.index', compact(
             'sessions',
-            'filters'
+            'filters',
+            'currentPricingVersion'
         ));
     }
 
@@ -295,5 +300,66 @@ class ParkingSessionController extends Controller
         return redirect()
             ->route('sessions.show', $sessionId)
             ->with('success', 'Payment recorded and parking session completed successfully');
+    }
+
+    public function checkin (Request $request) {
+        $role = Auth::user()->role;
+        abort_unless(in_array($role, ['Admin', 'Operator'], true), 403);
+
+        $request->merge([
+            'checkin_plate_number' => strtoupper(trim((string) $request->input('checkin_plate_number')))
+        ]);
+
+        $rules = [
+            'checkin_plate_number' => [
+                'required',
+                'string',
+                'max:20',
+                'regex:/^[A-Z0-9]+$/',
+            ],
+            'note' => ['nullable', 'string', 'max:500']
+        ];
+
+        // Only Admin can edit time
+        if ($role === 'Admin' ) {
+            $rules['entry_time'] = ['nullable', 'date', 'before_or_equal:now'];
+        }
+
+        $validated = $request->validate($rules);
+
+        // Prevent duplicate active session for same plate number
+        $duplicate = ParkingSession::where('plate_number', $validated['checkin_plate_number'])
+            ->whereNull('exit_time')
+            ->first();
+
+        if ($duplicate) {
+            return back()
+                ->withErrors([
+                    'checkin_plate_number'
+                    => $validated['checkin_plate_number'] . ' already has an active parking session'
+                ])
+                ->withInput();
+        }
+
+        // If all good, save the data
+        $pricingVersion = PricingVersion::where('is_current', true)
+            ->firstOrFail();
+
+        $session = new ParkingSession();
+        $session->plate_number = $validated['checkin_plate_number'];
+        $session->note = $validated['note'] ?? null;
+        $session->pricing_version_id = $pricingVersion->id;
+        $session->payment_status = 'Pending';
+        $session->entry_handle_by = Auth::id();
+
+        $session->entry_time = $role === 'Admin' && !empty($validated['entry_time'])
+            ? $validated['entry_time']
+            : now();
+
+        $session->save();
+
+        return redirect()
+            ->route('sessions.show', $session->id)
+            ->with('success', 'Parking session registered successfully');
     }
 }
