@@ -4,9 +4,25 @@
 @section('title', 'Dashboard')
 
 @section('content')
-    <div class="mb-4">
-        <h2 class="page-title">Parking Dashboard</h2>
-        <p class="text-muted">Overview of parking operations.</p>
+@if (session('success'))
+    <div class="alert alert-success">
+        {{ session('success') }}
+    </div>
+@endif
+    <div class="d-flex justify-content-between align-items-center mb-4">
+        <div>
+            <h2 class="page-title">Parking Dashboard</h2>
+            <p class="text-muted">Overview of parking operations.</p>
+        </div>
+        @if (auth()->user()->role === 'Admin')
+            <button
+                type="button"
+                class="btn btn-outline-primary btn-sm"
+                data-bs-toggle="modal"
+                data-bs-target="#editCapacityModal">
+                Edit Capacity
+            </button>
+        @endif
     </div>
 
     <div class="row g-3">
@@ -179,4 +195,108 @@
         </div>
     </div>
 </div>
+
+<!-- Edit Capacity Modal -->
+<div class="modal fade" id="editCapacityModal" tabindex="-1"
+    aria-labelledby="editCapacityModalLabel" aria-hidden="true">
+
+    <div class="modal-dialog modal-dialog-centered">
+        <div class="modal-content">
+
+            <div class="modal-header">
+                <h5 class="modal-title" id="editCapacityModalLabel">
+                    Edit Parking Capacity
+                </h5>
+
+                <button type="button" class="btn-close"
+                    data-bs-dismiss="modal" aria-label="Close">
+                </button>
+            </div>
+
+            <form method="POST" action="{{ route('capacity.update') }}">
+                @csrf
+                @method('PUT')
+
+                <div class="modal-body">
+
+                    @if ($errors->any())
+                        <div class="alert alert-danger">
+                            <ul class="mb-0">
+                                @foreach ($errors->all() as $error)
+                                    <li>{{ $error }}</li>
+                                @endforeach
+                            </ul>
+                        </div>
+                    @endif
+
+                    <!-- Total Spaces -->
+                    <div class="mb-3">
+                        <label for="totalSpaces" class="form-label">
+                            Total Spaces
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="totalSpaces"
+                            name="total_spaces"
+                            min="0"
+                            step="1"
+                            value="{{ old('total_spaces', $totalSpaces) }}"
+                            required
+                        >
+                    </div>
+
+                    <!-- Unavailable Spaces -->
+                    <div class="mb-3">
+                        <label for="unavailableSpaces" class="form-label">
+                            Unavailable Spaces
+                        </label>
+
+                        <input
+                            type="number"
+                            class="form-control"
+                            id="unavailableSpaces"
+                            name="unavailable_spaces"
+                            min="0"
+                            step="1"
+                            value="{{ old('unavailable_spaces', $unavailableSpaces) }}"
+                            required
+                        >
+
+                        <small class="text-muted">
+                            Cannot exceed total parking spaces.
+                        </small>
+                    </div>
+
+                </div>
+
+                <div class="modal-footer">
+                    <button type="button" class="btn btn-secondary"
+                        data-bs-dismiss="modal">
+                        Cancel
+                    </button>
+
+                    <button type="submit" class="btn btn-primary">
+                        Save Changes
+                    </button>
+                </div>
+
+            </form>
+
+        </div>
+    </div>
+</div>
+
+@if ($errors->any())
+    <script>
+        document.addEventListener('DOMContentLoaded', function () {
+            const modal = new bootstrap.Modal(
+                document.getElementById('editCapacityModal')
+            );
+
+            modal.show();
+        });
+    </script>
+@endif
 @endsection

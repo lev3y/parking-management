@@ -4,6 +4,8 @@ namespace App\Http\Controllers;
 
 use App\Models\ParkingCapacity;
 use App\Models\ParkingSession;
+use Illuminate\Support\Facades\Auth;
+use Illuminate\Http\Request;
 
 class DashboardController extends Controller
 {
@@ -43,6 +45,7 @@ class DashboardController extends Controller
             ->where('entry_time', '<', $cutoff)
             ->count();
 
+
         return view('dashboard', compact(
             'totalSpaces',
             'occupiedSpaces',
@@ -53,7 +56,33 @@ class DashboardController extends Controller
             'todayRevenue',
             'vehiclesEnteredToday',
             'vehiclesExitedToday',
-            'vehiclesActivelyStayedOver72H'
+            'vehiclesActivelyStayedOver72H',
         ));
+    }
+
+    public function capacityUpdate(Request $request)
+    {
+        abort_unless(Auth::user()->role === 'Admin', 403);
+
+        $validated = $request->validate([
+            'total_spaces' => ['required', 'integer', 'min:0'],
+            'unavailable_spaces' => [
+                'required',
+                'integer',
+                'min:0',
+                'lte:total_spaces' // less than or equal to value from var
+            ],
+        ]);
+
+        $capacity = ParkingCapacity::firstOrFail();
+        $capacity->total_spaces = $validated['total_spaces'];
+        $capacity->unavailable_spaces = $validated['unavailable_spaces'];
+        $capacity->updated_by = Auth::id();
+
+        $capacity->save();
+
+        return redirect()
+            ->route('dashboard')
+            ->with('success', 'Capacity updated successfully');
     }
 }

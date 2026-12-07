@@ -24,6 +24,9 @@ Route::middleware(['auth', 'active'])->group(function () {
     Route::get('/dashboard', [DashboardController::class, 'index'])
         ->name('dashboard');
 
+    Route::put('/dashboard', [DashboardController::class, 'capacityUpdate'])
+        ->name('capacity.update');
+
     Route::get('/sessions', [ParkingSessionController::class, 'index'])
         ->name('sessions.index');
 
