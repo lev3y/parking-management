@@ -2,6 +2,7 @@
 
 namespace App\Http\Controllers;
 
+use App\Models\ParkingCapacity;
 use App\Models\ParkingSession;
 use App\Models\PricingVersion;
 use App\Services\ParkingFeeCalculator;
@@ -305,6 +306,18 @@ class ParkingSessionController extends Controller
     public function checkin (Request $request) {
         $role = Auth::user()->role;
         abort_unless(in_array($role, ['Admin', 'Operator'], true), 403);
+
+         // Reject if no more available spaces
+        $capacity = ParkingCapacity::firstOrFail();
+        $availableSpaces = $capacity->total_spaces
+            - $capacity->unavailable_spaces
+            - ParkingSession::whereNull('exit_time')->count();
+        if ($availableSpaces <= 0) {
+            return back()
+                ->withErrors([
+                    'parking_full' => 'No more available spaces'
+                ]);
+        }
 
         $request->merge([
             'checkin_plate_number' => strtoupper(trim((string) $request->input('checkin_plate_number')))

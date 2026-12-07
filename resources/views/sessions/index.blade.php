@@ -165,6 +165,12 @@
                     </div>
 
                     <div class="modal-body">
+                        @error('parking_full')
+                            <div class="alert alert-danger">
+                                {{ $message }}
+                            </div>
+                        @enderror
+
                         <div class="mb-3">
                             <label for="checkin_plate_number" class="form-label">
                                 Plate Number
