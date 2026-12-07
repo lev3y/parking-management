@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ParkingSessionController;
+use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
 Route::get('/', function () {
@@ -46,4 +47,16 @@ Route::post('/sessions/{sessionId}/checkout', [ParkingSessionController::class, 
 
 Route::post('/sessions/checkin', [ParkingSessionController::class, 'checkin'])
     ->name('sessions.checkin')
+    ->middleware('auth');
+
+Route::get('/staff', [StaffController::class, 'index'])
+    ->name('staff.index')
+    ->middleware('auth');
+
+Route::put('/staff/{userId}', [StaffController::class, 'update'])
+    ->name('staff.update')
+    ->middleware('auth');
+
+Route::post('/staff', [StaffController::class, 'register'])
+    ->name('staff.register')
     ->middleware('auth');

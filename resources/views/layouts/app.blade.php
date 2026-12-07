@@ -66,16 +66,24 @@
     <nav class="navbar navbar-expand-lg">
         <div class="container">
             <div class="d-flex align-items-center">
-                <a class="navbar-brand" href="{{ route('dashboard') }}">
+                <a class="navbar-brand me-5" href="{{ route('dashboard') }}">
                     Parking Management
                 </a>
 
-                <a href="{{ route('sessions.index') }}"
-                    class="text-white text-decoration-none">
-                    Sessions
-                </a>
-            </div>
+                <div class="d-flex align-items-center gap-4">
+                    <a href="{{ route('sessions.index') }}"
+                        class="text-white text-decoration-none">
+                        Sessions
+                    </a>
 
+                    @if (auth()->user()->role === 'Admin')
+                        <a href="{{ route('staff.index') }}"
+                            class="text-white text-decoration-none">
+                            Staff
+                        </a>
+                    @endif
+                </div>
+            </div>
 
             <div class="d-flex align-items-center gap-3">
                 <span class="text-white">
