@@ -57,5 +57,8 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::get('/pricing-rules', [PricingRuleController::class, 'index'])
         ->name('pricing-rules.index');
+
+    Route::post('/pricing-rules/store', [PricingRuleController::class, 'create'])
+        ->name('pricing-rules.store');
 });
 
