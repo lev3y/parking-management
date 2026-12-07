@@ -24,7 +24,7 @@ class DashboardController extends Controller
             ->get();
 
         $completedSessions = ParkingSession::whereNotNull('exit_time')
-            ->orderBy('exit_tiime', 'desc')
+            ->orderBy('exit_time', 'desc')
             ->take(5)
             ->get();
 
