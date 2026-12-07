@@ -3,6 +3,7 @@
 use App\Http\Controllers\AuthController;
 use App\Http\Controllers\DashboardController;
 use App\Http\Controllers\ParkingSessionController;
+use App\Http\Controllers\PricingRuleController;
 use App\Http\Controllers\StaffController;
 use Illuminate\Support\Facades\Route;
 
@@ -53,5 +54,8 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::post('/staff', [StaffController::class, 'register'])
         ->name('staff.register');
+
+    Route::get('/pricing-rules', [PricingRuleController::class, 'index'])
+        ->name('pricing-rules.index');
 });
 

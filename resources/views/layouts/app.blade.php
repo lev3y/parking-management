@@ -76,6 +76,11 @@
                         Sessions
                     </a>
 
+                    <a href="{{ route('pricing-rules.index') }}"
+                        class="text-white text-decoration-none">
+                        Pricing
+                    </a>
+
                     @if (auth()->user()->role === 'Admin')
                         <a href="{{ route('staff.index') }}"
                             class="text-white text-decoration-none">
