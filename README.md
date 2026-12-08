@@ -3,6 +3,7 @@
 A simple parking management system built with Laravel. This project was developed as a portfolio project to explore Laravel and demonstrate development skills through a practical business workflow.
 
 ## 🔗 Live Demo
+Link: https://parking-management-2dme.onrender.com
 
 ## Demo Accounts
 
