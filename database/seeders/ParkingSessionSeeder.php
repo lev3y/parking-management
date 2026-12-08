@@ -96,7 +96,7 @@ class ParkingSessionSeeder extends Seeder
                 [
                     'plate' => 'GHI3333',
                     'category' => 'Hotel Guest',
-                    'entry_hours_ago' => 3,
+                    'entry_hours_ago' => 5,
                     'exit_hours_ago' => 4,
                     'charges' => 5.00,
                     'payment_method' => 'Cash',
