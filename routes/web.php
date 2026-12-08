@@ -63,5 +63,8 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::put('/pricing-rules/{pricingRuleId}', [PricingRuleController::class, 'update'])
         ->name('pricing-rules.update');
+
+    Route::delete('/pricing-rules/{pricingRuleId}', [PricingRuleController::class, 'destroy'])
+        ->name('pricing-rules.destroy');
 });
 

@@ -153,6 +153,50 @@ class PricingRuleController extends Controller
             ->with('success', 'Edit pricing rule successfully');
     }
 
+    public function destroy(Request $request, int $pricingRuleId)
+    {
+        abort_unless(Auth::user()->role === 'Admin', 403);
+
+        $deletePricingRule = PricingRule::where('is_deleted', false)
+            ->findOrFail($pricingRuleId);
+
+        $request->merge([
+            'version_name' => trim((string) $request->input('version_name')),
+        ]);
+
+        $validated = $request->validate([
+            'version_name' => ['required', 'string', 'max:100'],
+        ]);
+
+        $duplicatedVersionName = PricingVersion::where('version_name', $validated['version_name'])
+            ->exists();
+        if ($duplicatedVersionName) {
+            return back()
+                ->withErrors([
+                    'version_name'
+                    => 'Version name [' . $validated['version_name'] . '] already existed in past version name'
+                ])
+                ->withInput();
+        }
+
+        DB::transaction(function () use ($validated, $deletePricingRule) {
+            // delete the pricing rule
+            $deletePricingRule->is_deleted = true;
+            $deletePricingRule->deleted_by = Auth::id();
+            $deletePricingRule->deleted_at = now();
+
+            $deletePricingRule->save();
+
+            // Handle the snap shot
+            $changeSummary = 'Deleted pricing rule: ' . $deletePricingRule->category;
+            $this->createPricingSnapshot($validated, $changeSummary);
+        });
+
+        return redirect()
+            ->route('pricing-rules.index')
+            ->with('success', 'Pricing rule deleted successfully');
+    }
+
     private function createPricingSnapshot(array $validated, string $changeSummary): void
     {
         // Deactive the previous pricing version

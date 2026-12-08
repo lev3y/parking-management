@@ -79,7 +79,11 @@
                                             </button>
                                             <button
                                                 type="button"
-                                                class="btn btn-sm btn-danger"
+                                                class="btn btn-sm btn-danger delete-pricing-rule"
+                                                data-id="{{ $rule->id }}"
+                                                data-category="{{ $rule->category }}"
+                                                data-bs-toggle="modal"
+                                                data-bs-target="#deletePricingRuleModal"
                                             >
                                                 Delete
                                             </button>
@@ -264,6 +268,80 @@
         </div>
     </div>
 
+    <!-- Delete confirmation modal -->
+    <div class="modal fade" id="deletePricingRuleModal" tabindex="-1">
+        <div class="modal-dialog">
+            <div class="modal-content">
+
+                <form id="deletePricingRuleForm" method="POST">
+                    @csrf
+                    @method('DELETE')
+
+                    <input type="hidden" name="form_mode" value="delete">
+
+                    <input type="hidden" name="rule_id" id="deleteRuleId">
+
+                    <div class="modal-header">
+                        <h5 class="modal-title">Delete Pricing Rule</h5>
+                        <button type="button" class="btn-close" data-bs-dismiss="modal"></button>
+                    </div>
+
+                    <div class="modal-body">
+
+                        <p>
+                            Are you sure you want to delete
+                            <strong id="deletePricingRuleCategory"></strong>?
+                        </p>
+
+                        <p class="text-muted small">
+                            This action will create a new pricing version.
+                            Existing parking sessions will retain their original pricing.
+                        </p>
+
+                        <div class="mb-3">
+                            <label for="deleteVersionName" class="form-label">
+                                New Pricing Version Name
+                            </label>
+
+                            <input
+                                type="text"
+                                class="form-control"
+                                id="deleteVersionName"
+                                name="version_name"
+                                value="{{ old('form_mode') === 'delete' ? old('version_name') : '' }}"
+                                maxlength="100"
+                                required
+                            >
+
+                            @error('version_name')
+                                @if (old('form_mode') === 'delete')
+                                    <div class="text-danger small">{{ $message }}</div>
+                                @endif
+                            @enderror
+                        </div>
+
+                    </div>
+
+                    <div class="modal-footer">
+                        <button
+                            type="button"
+                            class="btn btn-secondary"
+                            data-bs-dismiss="modal"
+                        >
+                            Cancel
+                        </button>
+
+                        <button type="submit" class="btn btn-danger">
+                            Confirm Delete
+                        </button>
+                    </div>
+
+                </form>
+
+            </div>
+        </div>
+    </div>
+
 <script>
     document.addEventListener('DOMContentLoaded', function () {
         const form = document.getElementById('pricingRuleForm');
@@ -334,7 +412,7 @@
             });
 
         // Restore modal after validation failure
-        @if ($errors->any())
+        @if ($errors->any() && old('form_mode') !== 'delete')
             @if (old('form_mode') === 'edit' && old('rule_id'))
                 const pricingRuleId = @json(old('rule_id'));
 
@@ -355,6 +433,43 @@
 
             new bootstrap.Modal(
                 document.getElementById('pricingRuleModal')
+            ).show();
+        @endif
+
+        // Delete mode
+        const deleteForm = document.getElementById('deletePricingRuleForm');
+        const deleteCategory = document.getElementById('deletePricingRuleCategory');
+        const deleteVersionName = document.getElementById('deleteVersionName');
+
+        document.querySelectorAll('.delete-pricing-rule')
+            .forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const id = this.dataset.id;
+
+                    deleteForm.action = `/pricing-rules/${id}`;
+                    document.getElementById('deleteRuleId').value = id;
+                    deleteCategory.textContent = this.dataset.category;
+
+                    deleteVersionName.value = '';
+                });
+            });
+
+        // Restore delete modal after validation failure
+        @if ($errors->any() && old('form_mode') === 'delete')
+            const pricingRuleId = @json(old('rule_id'));
+
+            deleteForm.action = `/pricing-rules/${pricingRuleId}`;
+
+            const deleteButton = document.querySelector(
+                `.delete-pricing-rule[data-id="${pricingRuleId}"]`
+            );
+
+            if (deleteButton) {
+                deleteCategory.textContent = deleteButton.dataset.category;
+            }
+
+            new bootstrap.Modal(
+                document.getElementById('deletePricingRuleModal')
             ).show();
         @endif
     });
