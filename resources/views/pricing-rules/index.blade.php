@@ -16,11 +16,10 @@
         </div>
 
         <div class="d-flex gap-2">
-            <button
-                type="button"
-                class="btn btn-success"
+            <button type="button" class="btn btn-primary"
+                id="addPricingRuleButton"
                 data-bs-toggle="modal"
-                data-bs-target="#addPricingRuleModal">
+                data-bs-target="#pricingRuleModal">
                 Add Pricing Rule
             </button>
         </div>
@@ -67,17 +66,15 @@
                                 @if (auth()->user()->role === 'Admin')
                                     <td>
                                         <div class="d-flex gap-2">
-                                            <button
-                                                type="button"
-                                                class="btn btn-sm btn-outline-primary"
+                                            <button type="button"
+                                                class="btn btn-sm btn-outline-primary edit-pricing-rule"
                                                 data-id="{{ $rule->id }}"
                                                 data-category="{{ $rule->category }}"
-                                                data-firstTwo="{{ $rule->first_two_hours_rate }}"
+                                                data-firsttwo="{{ $rule->first_two_hours_rate }}"
                                                 data-subsequent="{{ $rule->subsequent_hour_rate }}"
-                                                data-maxDaily="{{ $rule->max_daily_rate }}"
+                                                data-maxdaily="{{ $rule->max_daily_rate }}"
                                                 data-bs-toggle="modal"
-                                                data-bs-target="#editPricingRuleModal"
-                                            >
+                                                data-bs-target="#pricingRuleModal">
                                                 Edit
                                             </button>
                                             <button
@@ -108,26 +105,38 @@
         </div>
     </div>
 
-
-    <!-- Add Pricing Rule Modal -->
-    <div class="modal fade" id="addPricingRuleModal" tabindex="-1"
-        aria-labelledby="addPricingRuleModalLabel" aria-hidden="true">
+    <!-- Add/Edit Pricing Rule Modal -->
+    <div class="modal fade" id="pricingRuleModal" tabindex="-1"
+        aria-labelledby="pricingRuleModalLabel" aria-hidden="true">
 
         <div class="modal-dialog modal-dialog-centered">
             <div class="modal-content">
 
                 <div class="modal-header">
-                    <h5 class="modal-title" id="addPricingRuleModalLabel">
+                    <h5 class="modal-title" id="pricingRuleModalLabel">
                         Add Pricing Rule
                     </h5>
                     <button type="button" class="btn-close"
                         data-bs-dismiss="modal" aria-label="Close"></button>
                 </div>
 
-                <form method="POST" action="{{ route('pricing-rules.store') }}">
+                <form id="pricingRuleForm"
+                    method="POST"
+                    action="{{ route('pricing-rules.store') }}">
+
                     @csrf
 
+                    <input type="hidden" name="_method"
+                        id="pricingRuleMethod" disabled>
+
+                    <input type="hidden" name="form_mode"
+                        id="formMode" value="{{ old('form_mode', 'add') }}">
+
+                    <input type="hidden" name="rule_id"
+                        id="ruleId" value="{{ old('rule_id') }}">
+
                     <div class="modal-body">
+
                         @if ($errors->any())
                             <div class="alert alert-danger">
                                 <ul class="mb-0">
@@ -137,8 +146,11 @@
                                 </ul>
                             </div>
                         @endif
+
                         <div class="mb-3">
-                            <label for="category" class="form-label">Category Name</label>
+                            <label for="category" class="form-label">
+                                Category Name
+                            </label>
                             <input
                                 type="text"
                                 class="form-control"
@@ -198,8 +210,11 @@
 
                         <div class="mb-3">
                             <label class="form-label">Current Version</label>
-                            <input type="text" class="form-control" disabled
-                                value="{{ $currentVersion->version_name }}" readonly>
+                            <input
+                                type="text"
+                                class="form-control"
+                                value="{{ $currentVersion->version_name }}"
+                                disabled>
                         </div>
 
                         <div class="mb-3">
@@ -216,6 +231,19 @@
                                 required>
                         </div>
 
+                        <!-- Edit-only field -->
+                        <div class="mb-3" id="changeSummaryGroup" hidden>
+                            <label for="changeSummary" class="form-label">
+                                Change Summary
+                            </label>
+                            <textarea
+                                class="form-control"
+                                id="changeSummary"
+                                name="change_summary"
+                                rows="3"
+                                maxlength="255">{{ old('change_summary') }}</textarea>
+                        </div>
+
                     </div>
 
                     <div class="modal-footer">
@@ -223,7 +251,9 @@
                             data-bs-dismiss="modal">
                             Cancel
                         </button>
-                        <button type="submit" class="btn btn-primary">
+
+                        <button type="submit" class="btn btn-primary"
+                            id="pricingRuleSubmitButton">
                             Create Pricing Rule
                         </button>
                     </div>
@@ -234,15 +264,99 @@
         </div>
     </div>
 
-@if ($errors->any())
-    <script>
-        document.addEventListener('DOMContentLoaded', function () {
-            const modal = new bootstrap.Modal(
-                document.getElementById('addPricingRuleModal')
-            );
+<script>
+    document.addEventListener('DOMContentLoaded', function () {
+        const form = document.getElementById('pricingRuleForm');
+        const modalTitle = document.getElementById('pricingRuleModalLabel');
+        const submitButton = document.getElementById('pricingRuleSubmitButton');
 
-            modal.show();
-        });
-    </script>
-@endif
+        const methodInput = document.getElementById('pricingRuleMethod');
+        const formMode = document.getElementById('formMode');
+        const ruleId = document.getElementById('ruleId');
+
+        const category = document.getElementById('category');
+        const firstTwo = document.getElementById('firstTwoHoursRate');
+        const subsequent = document.getElementById('subsequentHourRate');
+        const maxDaily = document.getElementById('maxDailyRate');
+
+        const versionName = document.getElementById('versionName');
+        const changeSummary = document.getElementById('changeSummary');
+        const changeSummaryGroup = document.getElementById('changeSummaryGroup');
+
+        const storeUrl = @json(route('pricing-rules.store'));
+
+        // Add mode
+        document.getElementById('addPricingRuleButton')
+            .addEventListener('click', function () {
+                form.reset();
+
+                form.action = storeUrl;
+                methodInput.disabled = true;
+
+                formMode.value = 'add';
+                ruleId.value = '';
+
+                changeSummaryGroup.hidden = true;
+                changeSummary.required = false;
+
+                modalTitle.textContent = 'Add Pricing Rule';
+                submitButton.textContent = 'Create Pricing Rule';
+            });
+
+        // Edit mode
+        document.querySelectorAll('.edit-pricing-rule')
+            .forEach(function (button) {
+                button.addEventListener('click', function () {
+                    const id = this.dataset.id;
+
+                    form.action = `/pricing-rules/${id}`;
+
+                    methodInput.value = 'PUT';
+                    methodInput.disabled = false;
+
+                    formMode.value = 'edit';
+                    ruleId.value = id;
+
+                    category.value = this.dataset.category;
+                    firstTwo.value = this.dataset.firsttwo;
+                    subsequent.value = this.dataset.subsequent;
+                    maxDaily.value = this.dataset.maxdaily;
+
+                    versionName.value = '';
+                    changeSummary.value = '';
+
+                    changeSummaryGroup.hidden = false;
+                    changeSummary.required = true;
+
+                    modalTitle.textContent = 'Edit Pricing Rule';
+                    submitButton.textContent = 'Save Changes';
+                });
+            });
+
+        // Restore modal after validation failure
+        @if ($errors->any())
+            @if (old('form_mode') === 'edit' && old('rule_id'))
+                const pricingRuleId = @json(old('rule_id'));
+
+                form.action = `/pricing-rules/${pricingRuleId}`;
+
+                methodInput.value = 'PUT';
+                methodInput.disabled = false;
+
+                formMode.value = 'edit';
+                ruleId.value = pricingRuleId;
+
+                changeSummaryGroup.hidden = false;
+                changeSummary.required = true;
+
+                modalTitle.textContent = 'Edit Pricing Rule';
+                submitButton.textContent = 'Save Changes';
+            @endif
+
+            new bootstrap.Modal(
+                document.getElementById('pricingRuleModal')
+            ).show();
+        @endif
+    });
+</script>
 @endsection

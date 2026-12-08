@@ -28,7 +28,6 @@ class PricingRuleController extends Controller
 
     public function create(Request $request)
     {
-
         abort_unless(Auth::user()->role === 'Admin', 403);
 
         $request->merge([
@@ -87,6 +86,71 @@ class PricingRuleController extends Controller
         return redirect()
             ->route('pricing-rules.index')
             ->with('success', 'Added new pricing rule successfully');
+    }
+
+    public function update(Request $request, int $pricingRuleId)
+    {
+        abort_unless(Auth::user()->role === 'Admin', 403);
+
+        $updatePricingRule = PricingRule::where('is_deleted', false)
+            ->findOrFail($pricingRuleId);
+
+        $request->merge([
+            'category' => trim((string) $request->input('category')),
+            'version_name' => trim((string) $request->input('version_name')),
+        ]);
+
+        $validated = $request->validate([
+            'category' => ['required', 'string', 'max:100'],
+            'first_two_hours_rate' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
+            'subsequent_hour_rate' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
+            'max_daily_rate' => ['required', 'numeric', 'decimal:0,2', 'min:0'],
+            'version_name' => ['required', 'string', 'max:100'],
+            'change_summary' => ['required', 'string', 'max:255'],
+        ]);
+
+        $duplicatedActiveCategory = PricingRule::where('category', $validated['category'])
+            ->where('is_deleted', false)
+            ->where('id', '!=', $pricingRuleId)
+            ->exists();
+        if ($duplicatedActiveCategory) {
+            return back()
+                ->withErrors([
+                    'category'
+                    => 'Category [' . $validated['category'] . '] already existed in active rules'
+                ])
+                ->withInput();
+        }
+
+        $duplicatedVersionName = PricingVersion::where('version_name', $validated['version_name'])
+            ->exists();
+        if ($duplicatedVersionName) {
+            return back()
+                ->withErrors([
+                    'version_name'
+                    => 'Version name [' . $validated['version_name'] . '] already existed in past version name'
+                ])
+                ->withInput();
+        }
+
+        DB::transaction(function () use ($validated, $updatePricingRule) {
+            // Handle the pricing rule
+            $updatePricingRule->category = $validated['category'];
+            $updatePricingRule->first_two_hours_rate = $validated['first_two_hours_rate'];
+            $updatePricingRule->subsequent_hour_rate = $validated['subsequent_hour_rate'];
+            $updatePricingRule->max_daily_rate = $validated['max_daily_rate'];
+            $updatePricingRule->updated_by = Auth::id();
+
+            $updatePricingRule->save();
+
+            // Handle the snap shot
+            $changeSummary = 'Edit pricing rule: ' . $validated['change_summary'];
+            $this->createPricingSnapshot($validated, $changeSummary);
+        });
+
+        return redirect()
+            ->route('pricing-rules.index')
+            ->with('success', 'Edit pricing rule successfully');
     }
 
     private function createPricingSnapshot(array $validated, string $changeSummary): void

@@ -60,5 +60,8 @@ Route::middleware(['auth', 'active'])->group(function () {
 
     Route::post('/pricing-rules/store', [PricingRuleController::class, 'create'])
         ->name('pricing-rules.store');
+
+    Route::put('/pricing-rules/{pricingRuleId}', [PricingRuleController::class, 'update'])
+        ->name('pricing-rules.update');
 });
 
