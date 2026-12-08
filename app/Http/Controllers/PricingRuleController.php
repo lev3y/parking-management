@@ -80,37 +80,43 @@ class PricingRuleController extends Controller
             $newPrcingRule->save();
 
             // Handle the snap shot
-            // Deactive the previous pricing version
-            PricingVersion::where('is_current', true)
-                ->update(['is_current' => false]);
-
-            // Create new pricing version
-            $newVersion = new PricingVersion();
-            $newVersion->version_name = $validated['version_name'];
-            $newVersion->change_summary = 'Added pricing rule: ' . $validated['category'];
-            $newVersion->is_current = true;
-            $newVersion->created_by = Auth::id();
-
-            $newVersion->save();
-
-            // Copy active pricing rule to pricing version rule
-            $activeRules = PricingRule::where('is_deleted', false)->get();
-
-            foreach ($activeRules as $rule) {
-                $versionRule = new PricingVersionRule();
-
-                $versionRule->pricing_version_id = $newVersion->id;
-                $versionRule->category = $rule->category;
-                $versionRule->first_two_hours_rate = $rule->first_two_hours_rate;
-                $versionRule->subsequent_hour_rate = $rule->subsequent_hour_rate;
-                $versionRule->max_daily_rate = $rule->max_daily_rate;
-
-                $versionRule->save();
-            }
+            $changeSummary = 'Added pricing rule: ' . $validated['category'];
+            $this->createPricingSnapshot($validated, $changeSummary);
         });
 
         return redirect()
             ->route('pricing-rules.index')
             ->with('success', 'Added new pricing rule successfully');
+    }
+
+    private function createPricingSnapshot(array $validated, string $changeSummary): void
+    {
+        // Deactive the previous pricing version
+        PricingVersion::where('is_current', true)
+            ->update(['is_current' => false]);
+
+        // Create new pricing version
+        $newVersion = new PricingVersion();
+        $newVersion->version_name = $validated['version_name'];
+        $newVersion->change_summary = $changeSummary;
+        $newVersion->is_current = true;
+        $newVersion->created_by = Auth::id();
+
+        $newVersion->save();
+
+        // Copy active pricing rule to pricing version rule
+        $activeRules = PricingRule::where('is_deleted', false)->get();
+
+        foreach ($activeRules as $rule) {
+            $versionRule = new PricingVersionRule();
+
+            $versionRule->pricing_version_id = $newVersion->id;
+            $versionRule->category = $rule->category;
+            $versionRule->first_two_hours_rate = $rule->first_two_hours_rate;
+            $versionRule->subsequent_hour_rate = $rule->subsequent_hour_rate;
+            $versionRule->max_daily_rate = $rule->max_daily_rate;
+
+            $versionRule->save();
+        }
     }
 }
