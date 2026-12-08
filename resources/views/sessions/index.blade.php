@@ -25,7 +25,7 @@
         <div class="card-body">
             <form method="GET" action="{{ route('sessions.index') }}">
                 <div class="row g-3">
-                    <div class="col-lg-6">
+                    <div class="col-lg-3">
                         <label for="plate_number" class="form-label">Plate Number</label>
                         <input
                             type="text"
@@ -53,6 +53,24 @@
                             <option value="Cash" @selected(request('payment_method') === 'Cash')>Cash</option>
                             <option value="Card" @selected(request('payment_method') === 'Card')>Card</option>
                             <option value="E-wallet" @selected(request('payment_method') === 'E-wallet')>E-wallet</option>
+                        </select>
+                    </div>
+
+                    <div class="col-lg-3 col-md-4">
+                        <label for="sort" class="form-label">Sort By</label>
+                        <select name="sort" id="sort" class="form-select">
+                            <option value="entry_desc" {{ request('sort', 'entry_desc') === 'entry_desc' ? 'selected' : '' }}>
+                                Entry: Newest First
+                            </option>
+                            <option value="entry_asc" {{ request('sort') === 'entry_asc' ? 'selected' : '' }}>
+                                Entry: Oldest First
+                            </option>
+                            <option value="exit_desc" {{ request('sort') === 'exit_desc' ? 'selected' : '' }}>
+                                Exit: Newest First
+                            </option>
+                            <option value="exit_asc" {{ request('sort') === 'exit_asc' ? 'selected' : '' }}>
+                                Exit: Oldest First
+                            </option>
                         </select>
                     </div>
 
@@ -299,6 +317,10 @@
     // Update the time preview
     const checkInModal = document.getElementById('checkInModal');
     const previewInput = document.getElementById('entry_time_preview');
+
+    document.getElementById('sort').addEventListener('change', function () {
+        this.form.submit();
+    });
 
     function updatePreview() {
         previewInput.value = new Date().toLocaleString('en-MY', {

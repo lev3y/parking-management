@@ -22,6 +22,7 @@ class ParkingSessionController extends Controller
             'plate_number' => ['nullable', 'string', 'max:20'],
             'status' => ['nullable', 'in:active,completed'],
             'payment_method' => ['nullable', 'in:Cash,Card,E-wallet'],
+            'sort' => ['nullable', 'in:entry_desc,entry_asc,exit_desc,exit_asc'],
         ]);
 
         // with() is eager load to avoid repeated queries
@@ -41,8 +42,7 @@ class ParkingSessionController extends Controller
         if (($filters['status'] ?? null) === 'active') {
             $query->whereNull('exit_time');
         } elseif (($filters['status'] ?? null) === 'completed') {
-            $query->whereNotNull('exit_time')
-                ->orderBy('exit_time', 'desc');
+            $query->whereNotNull('exit_time');
         }
 
         // Filter by payment method
@@ -50,8 +50,19 @@ class ParkingSessionController extends Controller
             $query->where('payment_method', $filters['payment_method']);
         }
 
+        // Sorting
+        $sort = $filters['sort'] ?? 'entry_desc';
+        if ($sort === 'entry_asc') {
+            $query->orderBy('entry_time', 'asc');
+        } elseif ($sort === 'exit_asc') {
+            $query->orderBy('exit_time', 'asc');
+        } elseif ($sort === 'exit_desc') {
+            $query->orderBy('exit_time', 'desc');
+        } else {
+            $query->orderBy('entry_time', 'desc');
+        }
+
         $sessions = $query
-            ->orderBy('entry_time', 'desc')
             ->paginate(10)
             ->withQueryString(); // Preserve filters when navigating between pages
 
