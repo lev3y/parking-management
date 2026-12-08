@@ -1,58 +1,67 @@
-<p align="center"><a href="https://laravel.com" target="_blank"><img src="https://raw.githubusercontent.com/laravel/art/master/logo-lockup/5%20SVG/2%20CMYK/1%20Full%20Color/laravel-logolockup-cmyk-red.svg" width="400" alt="Laravel Logo"></a></p>
+# Parking Management System
 
-<p align="center">
-<a href="https://github.com/laravel/framework/actions"><img src="https://github.com/laravel/framework/workflows/tests/badge.svg" alt="Build Status"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/dt/laravel/framework" alt="Total Downloads"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/v/laravel/framework" alt="Latest Stable Version"></a>
-<a href="https://packagist.org/packages/laravel/framework"><img src="https://img.shields.io/packagist/l/laravel/framework" alt="License"></a>
-</p>
+A simple parking management system built with Laravel. This project was developed as a portfolio project to explore Laravel and demonstrate development skills through a practical business workflow.
 
-## About Laravel
+## 🔗 Live Demo
 
-Laravel is a web application framework with expressive, elegant syntax. We believe development must be an enjoyable and creative experience to be truly fulfilling. Laravel takes the pain out of development by easing common tasks used in many web projects, such as:
+## Demo Accounts
 
-- [Simple, fast routing engine](https://laravel.com/docs/routing).
-- [Powerful dependency injection container](https://laravel.com/docs/container).
-- Multiple back-ends for [session](https://laravel.com/docs/session) and [cache](https://laravel.com/docs/cache) storage.
-- Expressive, intuitive [database ORM](https://laravel.com/docs/eloquent).
-- Database agnostic [schema migrations](https://laravel.com/docs/migrations).
-- [Robust background job processing](https://laravel.com/docs/queues).
-- [Real-time event broadcasting](https://laravel.com/docs/broadcasting).
+| Role | Email | Password |
+|---|---|---|
+| Admin | admin@example.com | admin123 |
+| Operator | operator1@example.com | operator123 |
 
-Laravel is accessible, powerful, and provides tools required for large, robust applications.
+## How It Works
 
-## Learning Laravel
+Operators can register incoming vehicles and manage their parking sessions. When a vehicle checks out, the system calculates the parking fee based on the pricing rules selected from the session's locked pricing version.
 
-Laravel has the most extensive and thorough [documentation](https://laravel.com/docs) and video tutorial library of all modern web application frameworks, making it a breeze to get started with the framework.
+Pricing changes create new versions, allowing existing parking sessions to retain their original rates even when the current pricing rules are updated.
 
-In addition, [Laracasts](https://laracasts.com) contains thousands of video tutorials on a range of topics including Laravel, modern PHP, unit testing, and JavaScript. Boost your skills by digging into our comprehensive video library.
+## 📸 Screenshots
 
-You can also watch bite-sized lessons with real-world projects on [Laravel Learn](https://laravel.com/learn), where you will be guided through building a Laravel application from scratch while learning PHP fundamentals.
+Dashboard and Capacity manage
+![Dashboard and Capacity manage](Docs/Screenshots/DashboardAndCapacityManage.gif)
 
-## Agentic Development
+Sessions List
+![Session List and search, filter, sort](Docs/Screenshots/SessionsListAndSearchSortFilter.gif)
 
-Laravel's predictable structure and conventions make it ideal for AI coding agents like Claude Code, Cursor, and GitHub Copilot. Install [Laravel Boost](https://laravel.com/docs/ai) to supercharge your AI workflow:
+Check In Parking Session
+![Check in parking session](Docs/Screenshots/CheckInParkingSession.gif)
 
-```bash
-composer require laravel/boost --dev
+Check Out Parking Session
+![Check out parking session](Docs/Screenshots/CheckOutParkingSession.gif)
 
-php artisan boost:install
-```
+Manage Staff
+![Manage staff](Docs/Screenshots/StaffManage.gif)
 
-Boost provides your agent 15+ tools and skills that help agents build Laravel applications while following best practices.
+Manage Pricing Rules
+![Manage pricing rules](Docs/Screenshots/PricingRulesManage.gif)
 
-## Contributing
+## Features
 
-Thank you for considering contributing to the Laravel framework! The contribution guide can be found in the [Laravel documentation](https://laravel.com/docs/contributions).
+- User authentication with Admin and Operator roles
+- Parking vehicle check-in and checkout
+- Parking capacity management
+- Flexible parking rates with pricing version history
+- Automatic parking fee calculation based on parking duration
+- Payment recording (Cash, Card, E-wallet)
+- Parking session history with search, filters and sorting
+- Staff management
 
-## Code of Conduct
+## Tech Stack
 
-In order to ensure that the Laravel community is welcoming to all, please review and abide by the [Code of Conduct](https://laravel.com/docs/contributions#code-of-conduct).
+- **Backend:** PHP 8.4, Laravel 13
+- **Database:** SQLite
+- **Frontend:** Blade, Bootstrap 5, JavaScript
 
-## Security Vulnerabilities
+## ERD
 
-If you discover a security vulnerability within Laravel, please send an e-mail to Taylor Otwell via [taylor@laravel.com](mailto:taylor@laravel.com). All security vulnerabilities will be promptly addressed.
+Database schema showing entities and their relationships.
 
-## License
+![ERD](Docs/ParkingManagementSystemERD.jpg)
 
-The Laravel framework is open-sourced software licensed under the [MIT license](https://opensource.org/licenses/MIT).
+## Current Scope
+
+This is an MVP built to demonstrate the core parking management workflow. It focuses on session management, pricing logic, database relationships and role-based access.
+
+Some limitations remain, including manual payment confirmation, no individual parking bay tracking and no integration with external payment services.
