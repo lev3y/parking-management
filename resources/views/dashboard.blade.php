@@ -132,6 +132,7 @@
                             <th>Plate Number</th>
                             <th>Entry Time</th>
                             <th>Entry Handled By</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -140,16 +141,31 @@
                                 <td>{{ $session->plate_number }}</td>
                                 <td>{{ $session->entry_time->format('d M Y, H:i') }}</td>
                                 <td>{{ $session->entryHandler->name }}</td>
+                                <td>
+                                    <a
+                                        href="{{ route('sessions.show', $session->id) }}"
+                                        class="btn btn-sm btn-outline-secondary">
+                                        View
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="3" class="text-center text-muted">
+                                <td colspan="4" class="text-center text-muted">
                                     No active parking sessions.
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
+                @if ($totalActiveSessinos > 5)
+                    <div class="text-center">
+                        <a href="{{ route('sessions.index', ['status' => 'active']) }}"
+                            class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </div>
@@ -171,6 +187,7 @@
                             <th>Total Charges</th>
                             <th>Payment Method</th>
                             <th>Exit Handle By</th>
+                            <th></th>
                         </tr>
                     </thead>
                     <tbody>
@@ -181,16 +198,31 @@
                                 <td>RM {{ number_format($session->total_charges, 2) }}</td>
                                 <td>{{ $session->payment_method }}</td>
                                 <td>{{ $session->exitHandler->name }}</td>
+                                <td>
+                                    <a
+                                        href="{{ route('sessions.show', $session->id) }}"
+                                        class="btn btn-sm btn-outline-secondary">
+                                        View
+                                    </a>
+                                </td>
                             </tr>
                         @empty
                             <tr>
-                                <td colspan="4" class="text-center text-muted">
+                                <td colspan="5" class="text-center text-muted">
                                     No completed parking sessions.
                                 </td>
                             </tr>
                         @endforelse
                     </tbody>
                 </table>
+                @if ($totalCompletedSessions > 5)
+                    <div class="text-center">
+                        <a href="{{ route('sessions.index', ['status' => 'completed']) }}"
+                            class="btn btn-sm btn-outline-primary">
+                            View All
+                        </a>
+                    </div>
+                @endif
             </div>
         </div>
     </div>

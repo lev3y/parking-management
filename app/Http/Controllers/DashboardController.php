@@ -45,6 +45,10 @@ class DashboardController extends Controller
             ->where('entry_time', '<', $cutoff)
             ->count();
 
+        $totalActiveSessinos = ParkingSession::whereNull('exit_time')
+            ->count();
+        $totalCompletedSessions = ParkingSession::whereNotNull('exit_time')
+            ->count();
 
         return view('dashboard', compact(
             'totalSpaces',
@@ -57,6 +61,8 @@ class DashboardController extends Controller
             'vehiclesEnteredToday',
             'vehiclesExitedToday',
             'vehiclesActivelyStayedOver72H',
+            'totalActiveSessinos',
+            'totalCompletedSessions',
         ));
     }
 
