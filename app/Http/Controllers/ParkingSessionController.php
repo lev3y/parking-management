@@ -41,7 +41,8 @@ class ParkingSessionController extends Controller
         if (($filters['status'] ?? null) === 'active') {
             $query->whereNull('exit_time');
         } elseif (($filters['status'] ?? null) === 'completed') {
-            $query->whereNotNull('exit_time');
+            $query->whereNotNull('exit_time')
+                ->orderBy('exit_time', 'desc');
         }
 
         // Filter by payment method

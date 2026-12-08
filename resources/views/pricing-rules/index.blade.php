@@ -15,14 +15,16 @@
             <p class="text-muted">Manage parking rates and pricing categories.</p>
         </div>
 
-        <div class="d-flex gap-2">
-            <button type="button" class="btn btn-primary"
-                id="addPricingRuleButton"
-                data-bs-toggle="modal"
-                data-bs-target="#pricingRuleModal">
-                Add Pricing Rule
-            </button>
-        </div>
+        @if (auth()->user()->role === 'Admin')
+            <div class="d-flex gap-2">
+                <button type="button" class="btn btn-primary"
+                    id="addPricingRuleButton"
+                    data-bs-toggle="modal"
+                    data-bs-target="#pricingRuleModal">
+                    Add Pricing Rule
+                </button>
+            </div>
+        @endif
     </div>
 
     <div class="card mb-4">
