@@ -6,19 +6,20 @@ use App\Models\ParkingSession;
 use App\Models\PricingVersion;
 use App\Models\PricingVersionRule;
 use App\Models\User;
+use App\Services\ParkingFeeCalculator;
 use Illuminate\Database\Seeder;
 use Illuminate\Support\Facades\DB;
 
 class ParkingSessionSeeder extends Seeder
 {
-    public function run(): void
+    public function run(ParkingFeeCalculator $calculator): void
     {
         // Prevent duplicate sample records
         if (ParkingSession::exists()) {
             return;
         }
 
-        DB::transaction(function () {
+        DB::transaction(function () use ($calculator) {
 
             // Retrieve the current pricing version
             $version = PricingVersion::where('is_current', true)
@@ -40,6 +41,7 @@ class ParkingSessionSeeder extends Seeder
             $admin = User::where('email', 'admin@example.com')
                 ->firstOrFail();
 
+            // Active sessions
             $activeSessions = [
                 ['ABC1234', 1],
                 ['WXY5678', 2],
@@ -55,7 +57,7 @@ class ParkingSessionSeeder extends Seeder
                     'plate_number' => $plate,
                     'pricing_version_id' => $version->id,
                     'pricing_version_rule_id' => null,
-                    'entry_time' => now()->subHours($hoursAgo),
+                    'entry_time' => $entryTime,
                     'exit_time' => null,
                     'entry_handle_by' => $operator->id,
                     'exit_handle_by' => null,
@@ -68,13 +70,13 @@ class ParkingSessionSeeder extends Seeder
                 ]);
             }
 
+            // Completed sessions
             $completedSessions = [
                 [
                     'plate' => 'ABC8888',
                     'category' => 'Public',
                     'entry_hours_ago' => 5,
                     'exit_hours_ago' => 1,
-                    'charges' => 12.00,
                     'payment_method' => 'Cash',
                 ],
                 [
@@ -82,7 +84,6 @@ class ParkingSessionSeeder extends Seeder
                     'category' => 'Hotel Guest',
                     'entry_hours_ago' => 4,
                     'exit_hours_ago' => 2,
-                    'charges' => 8.00,
                     'payment_method' => 'Card',
                 ],
                 [
@@ -90,7 +91,6 @@ class ParkingSessionSeeder extends Seeder
                     'category' => 'Public',
                     'entry_hours_ago' => 6,
                     'exit_hours_ago' => 3,
-                    'charges' => 20.00,
                     'payment_method' => 'E-wallet',
                 ],
                 [
@@ -98,7 +98,6 @@ class ParkingSessionSeeder extends Seeder
                     'category' => 'Hotel Guest',
                     'entry_hours_ago' => 5,
                     'exit_hours_ago' => 4,
-                    'charges' => 5.00,
                     'payment_method' => 'Cash',
                 ],
                 [
@@ -106,7 +105,6 @@ class ParkingSessionSeeder extends Seeder
                     'category' => 'Public',
                     'entry_hours_ago' => 7,
                     'exit_hours_ago' => 5,
-                    'charges' => 15.00,
                     'payment_method' => 'Card',
                 ],
             ];
@@ -120,6 +118,14 @@ class ParkingSessionSeeder extends Seeder
                 $entryTime = now()->subHours($session['entry_hours_ago']);
                 $exitTime = now()->subHours($session['exit_hours_ago']);
 
+                // Calculate charges using the actual pricing calculator
+                $totalMinutes = (int) $entryTime->diffInMinutes($exitTime);
+
+                $chargesInCents = $calculator->calculate(
+                    $totalMinutes,
+                    $rule
+                );
+
                 ParkingSession::create([
                     'plate_number' => $session['plate'],
                     'pricing_version_id' => $version->id,
@@ -128,7 +134,7 @@ class ParkingSessionSeeder extends Seeder
                     'exit_time' => $exitTime,
                     'entry_handle_by' => $operator->id,
                     'exit_handle_by' => $admin->id,
-                    'total_charges' => $session['charges'],
+                    'total_charges' => $chargesInCents / 100,
                     'payment_method' => $session['payment_method'],
                     'payment_status' => 'Paid',
                     'note' => null,
@@ -137,13 +143,14 @@ class ParkingSessionSeeder extends Seeder
                 ]);
             }
 
+            // Older completed sessions
             $olderSessions = [
-                ['OLD1111', 1, 'Public', 18.00],
-                ['OLD2222', 2, 'Hotel Guest', 10.00],
-                ['OLD3333', 3, 'Public', 20.00],
+                ['OLD1111', 1, 'Public'],
+                ['OLD2222', 2, 'Hotel Guest'],
+                ['OLD3333', 3, 'Public'],
             ];
 
-            foreach ($olderSessions as [$plate, $daysAgo, $category, $charges]) {
+            foreach ($olderSessions as [$plate, $daysAgo, $category]) {
 
                 $rule = $category === 'Public'
                     ? $publicRule
@@ -151,6 +158,14 @@ class ParkingSessionSeeder extends Seeder
 
                 $exitTime = now()->subDays($daysAgo)->setTime(18, 0);
                 $entryTime = $exitTime->copy()->subHours(4);
+
+                // Calculate charges using the actual pricing calculator
+                $totalMinutes = (int) $entryTime->diffInMinutes($exitTime);
+
+                $chargesInCents = $calculator->calculate(
+                    $totalMinutes,
+                    $rule
+                );
 
                 ParkingSession::create([
                     'plate_number' => $plate,
@@ -160,12 +175,12 @@ class ParkingSessionSeeder extends Seeder
                     'exit_time' => $exitTime,
                     'entry_handle_by' => $operator->id,
                     'exit_handle_by' => $admin->id,
-                    'total_charges' => $charges,
+                    'total_charges' => $chargesInCents / 100,
                     'payment_method' => 'Cash',
                     'payment_status' => 'Paid',
                     'note' => null,
                     'created_at' => $entryTime,
-                    'updated_at' => $exitTime ?? $entryTime,
+                    'updated_at' => $exitTime,
                 ]);
             }
 
